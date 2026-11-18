@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAW Card</title>
+<meta name="description" content="Your RAW Café loyalty card — collect stamps, get a free drink.">
+<meta name="theme-color" content="#4D3858">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RAW Card">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4D3858; --plum-2:#5E4769; --plum-3:#3E2C48; --lilac:#C4A3DC; --cream:#F7F2E8;
+  --bg:#F7F2E8; --card:#FFFDF8; --ink:#2A2230; --mute:#7B6C86; --line:#E4D9CC; --ok:#2F7A4F;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#17121C; --card:#211A28; --ink:#F2ECF5; --mute:#A898B4; --line:#3A2F44; --ok:#7FD3A2; color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;
+  padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+img{display:block;max-width:100%}
+.wrap{width:100%;max-width:420px}
+
+/* ── the card ── */
+.pass{position:relative;overflow:hidden;border-radius:26px;background:linear-gradient(150deg,var(--plum-2),var(--plum) 45%,var(--plum-3));color:var(--cream);
+  padding:22px 22px 24px;box-shadow:0 18px 40px -18px rgba(62,44,72,.75),0 2px 0 rgba(255,255,255,.06) inset}
+.pass::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(247,242,232,.06);right:-110px;top:-120px}
+.pass::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(247,242,232,.05);left:-70px;bottom:-90px}
+.top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.top img{height:38px;width:auto}
+.top span{font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:600;opacity:.75}
+.who{position:relative;z-index:1;margin-top:20px}
+.who small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;font-weight:500}
+.who b{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:2px;word-break:break-word}
+.stamps{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.st{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(247,242,232,.38);display:grid;place-items:center;font-size:15px;font-weight:600;color:rgba(247,242,232,.45);transition:transform .35s}
+.st.on{border:0;background:var(--cream);box-shadow:0 4px 12px -4px rgba(0,0,0,.45)}
+.st.on img{width:58%;height:auto}
+.st.gift{border:2px solid var(--lilac);color:var(--lilac);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;line-height:1.1;font-weight:700}
+.st.gift.ready{background:var(--lilac);color:var(--plum-3);border-color:var(--lilac);animation:pulse 1.8s ease-in-out infinite}
+.st.pop{animation:pop .5s ease-out both}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(196,163,220,.55)}50%{box-shadow:0 0 0 9px rgba(196,163,220,0)}}
+.prog{position:relative;z-index:1;margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px;opacity:.85}
+.prog b{font-size:20px;font-weight:700;opacity:1}
+
+/* ── under the card ── */
+.msg{margin-top:18px;text-align:center;font-size:18px;font-weight:600;line-height:1.35}
+.msg.win{color:var(--plum)}
+@media (prefers-color-scheme:dark){.msg.win{color:var(--lilac)}}
+.sub{margin-top:6px;text-align:center;color:var(--mute);font-size:14px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.fact span{display:block;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.fact b{display:block;font-size:22px;font-weight:700;margin-top:2px}
+.save{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:14px;line-height:1.5;color:var(--mute)}
+.save b{color:var(--ink)}
+.acts{display:flex;gap:10px;margin-top:16px}
+.acts a{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:13px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.acts a.pri{background:var(--plum);border-color:var(--plum);color:var(--cream)}
+.note{margin-top:14px;text-align:center;font-size:12px;color:var(--mute)}
+.skel .who b,.skel .prog{color:transparent;background:rgba(247,242,232,.12);border-radius:8px}
+.empty{text-align:center;padding:28px 6px 6px}
+.empty img{width:72px;margin:0 auto 14px;opacity:.9}
+.empty b{display:block;font-size:20px}
+.empty p{color:var(--mute);margin-top:6px;font-size:15px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){.st,.st.pop,.st.gift.ready{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="pass skel" aria-busy="true">
+    <div class="top"><img src="../assets/logo-cream.png" alt="RAW"><span>Card</span></div>
+    <div class="who"><small>Member</small><b>Loading…</b></div>
+    <div class="stamps" id="sk"></div>
+    <div class="prog"><span>Stamps</span><b>0/6</b></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// كارت الولاء: الكاشير بيرفع الأختام، والصفحة بتقرا كارت واحد بالتوكن بتاعه (دالة raw_card_get) ومابتشوفش أي حاجة تانية
+var $ = function (s) { return document.querySelector(s) };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] }) };
+var PHONE = "01552657157";
+var store = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
+
+// اللينك جاي من QR الإيصال: ?c=توكن&s=مشروع&k=المفتاح العام. بيتحفظ علشان أيقونة الشاشة الرئيسية تفتح من غيره
+var q = new URLSearchParams(location.search), saved = store.get("raw_card_link") || {};
+var link = { c: q.get("c") || saved.c, s: q.get("s") || saved.s, k: q.get("k") || saved.k };
+var valid = /^[A-Za-z0-9]{16,64}$/.test(link.c || "") && /^[a-z0-9]{10,40}$/.test(link.s || "") && /^[A-Za-z0-9._-]{20,400}$/.test(link.k || "");
+if (valid) store.set("raw_card_link", link);
+if (valid && q.get("c")) history.replaceState(null, "", location.pathname);
+
+var last = null, timer = 0;
+for (var i = 0; i < 7; i++) $("#sk").insertAdjacentHTML("beforeend", '<div class="st"></div>');
+
+function fetchCard() {
+  var h = { apikey: link.k, "Content-Type": "application/json" };
+  if (/^eyJ/.test(link.k)) h.Authorization = "Bearer " + link.k;
+  return fetch("https://" + link.s + ".supabase.co/rest/v1/rpc/raw_card_get", { method: "POST", headers: h, body: JSON.stringify({ p_token: link.c }), cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() })
+    .then(function (rows) { return rows && rows[0] || null });
+}
+function ago(t) {
+  var m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
+  return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) }
+function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone }
+
+function render(c, offline) {
+  var goal = Math.max(1, Math.min(50, c.goal | 0 || 6)), n = Math.max(0, c.stamps | 0), have = Math.min(n, goal), ready = n >= goal;
+  var prev = last ? Math.min(last.stamps | 0, goal) : have;
+  var dots = "";
+  for (var i = 0; i < goal; i++) dots += i < have ? '<div class="st on' + (i >= prev ? " pop" : "") + '" style="animation-delay:' + ((i - prev) * 90) + 'ms"><img src="../assets/koala-plum.png" alt=""></div>' : '<div class="st">' + (i + 1) + '</div>';
+  dots += '<div class="st gift' + (ready ? " ready" : "") + '">Free<br>drink</div>';
+  var left = goal - have;
+  $("#app").innerHTML =
+    '<div class="pass">'
+    + '<div class="top"><img src="../assets/logo-cream.png" alt="RAW"><span>Card</span></div>'
+    + '<div class="who"><small>Member</small><b>' + esc(c.name || "Guest") + '</b></div>'
+    + '<div class="stamps" role="img" aria-label="' + have + ' of ' + goal + ' stamps">' + dots + '</div>'
+    + '<div class="prog"><span>Stamps</span><b>' + have + '/' + goal + '</b></div>'
+    + '</div>'
+    + (ready
+      ? '<p class="msg win">Your next drink is on us! 🎁</p><p class="sub">Show this card at the counter</p>'
+      : '<p class="msg">' + left + ' more drink' + (left > 1 ? "s" : "") + ' to your free one</p><p class="sub">Every drink = 1 stamp. Just tell the barista your number.</p>')
+    + '<div class="facts"><div class="fact"><span>Visits</span><b>' + (c.visits | 0) + '</b></div><div class="fact"><span>Free drinks</span><b>' + (c.gifts | 0) + '</b></div></div>'
+    + (standalone() ? '' : '<div class="save">📲 <b>Keep your card one tap away:</b> ' + (isIOS() ? 'tap <b>Share</b> then <b>Add to Home Screen</b>.' : 'open the browser menu <b>⋮</b> then <b>Add to Home screen</b>.') + '</div>')
+    + '<div class="acts"><a class="pri" href="../">View menu</a><a href="tel:+2' + PHONE + '">Call us</a></div>'
+    + '<p class="note">' + (offline ? "Offline — showing your last saved card" : "Updated " + ago(c.synced_at)) + '</p>';
+  last = c;
+}
+function empty(title, text) {
+  $("#app").innerHTML = '<div class="empty"><img src="../assets/koala-plum.png" alt=""><b>' + title + '</b><p>' + text + '</p></div>'
+    + '<div class="acts"><a class="pri" href="../">View menu</a><a href="tel:+2' + PHONE + '">Call us</a></div>';
+}
+function load() {
+  if (!valid) { empty("Your RAW card lives here", "Scan the QR code on your receipt to open your card. No card yet? Give the barista your phone number with your next drink."); return }
+  var cached = store.get("raw_card_data");
+  if (cached && !last) render(cached, true);
+  fetchCard().then(function (c) {
+    if (!c) { empty("Card not found", "Ask the barista to check your number."); return }
+    store.set("raw_card_data", c); render(c, false);
+  }).catch(function () { if (cached) render(cached, true); else empty("Can't reach RAW right now", "Check your internet and try again.") });
+}
+load();
+// بيتحدّث لوحده طول ما الصفحة مفتوحة (وانت واقف عند الكاونتر)
+document.addEventListener("visibilitychange", function () { if (!document.hidden) load() });
+timer = setInterval(function () { if (!document.hidden && valid) load() }, 30000);
+</script>
+</body>
+</html>
