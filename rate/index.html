@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rate Your Drink — RAW</title>
+<meta name="description" content="Tell RAW Café how your drink was. Takes 20 seconds.">
+<meta name="theme-color" content="#4D3858">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../assets/icon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4D3858; --plum-2:#5E4769; --lilac:#C4A3DC; --lilac-2:#EFE8F3; --cream:#F7F2E8;
+  --bg:#F7F2E8; --card:#FFFDF8; --ink:#2A2230; --mute:#7B6C86; --line:#E4D9CC; --chip:#EFE6D8; --star:#4D3858; --bad:#A63D40;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#17121C; --card:#211A28; --ink:#F2ECF5; --mute:#A898B4; --line:#3A2F44; --chip:#2B2233; --lilac-2:#2E2438; --star:#C4A3DC; --bad:#EF8A8C; color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.4;min-height:100vh}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink)}
+
+.hero{background:var(--plum);color:var(--cream);padding:calc(24px + env(safe-area-inset-top)) 20px 28px;text-align:center;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:var(--plum-2);opacity:.55}
+.hero::before{width:220px;height:220px;left:-80px;top:-100px}.hero::after{width:170px;height:170px;right:-60px;bottom:-100px}
+.hero img{width:120px;margin:0 auto;position:relative;z-index:1}
+.hero h1{position:relative;z-index:1;font-size:30px;font-weight:800;margin-top:14px;letter-spacing:-.01em}
+.hero p{position:relative;z-index:1;font-size:15px;font-weight:300;opacity:.8;margin-top:4px}
+
+main{max-width:560px;margin:0 auto;padding:6px 16px calc(120px + env(safe-area-inset-bottom))}
+h2{font-size:20px;font-weight:700;margin:26px 2px 10px;display:flex;align-items:baseline;gap:8px}
+h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+
+/* picking drinks */
+.search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:var(--bg);border:1px solid var(--line)}
+.search input{flex:1;border:0;outline:0;background:transparent;font-size:15px;min-width:0}
+.search svg{flex:none;opacity:.55}
+.cats{display:flex;gap:8px;overflow-x:auto;margin:12px -14px 4px;padding:0 14px 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;background:var(--chip);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap}
+.cats button.on{background:var(--plum);color:var(--cream)}
+@media (prefers-color-scheme:dark){.cats button.on{background:var(--lilac);color:#1C1522}}
+.drinks{max-height:300px;overflow-y:auto;margin-top:6px;-webkit-overflow-scrolling:touch}
+.dr{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:12px 4px;border-bottom:1px dashed var(--line);font-size:16px;font-weight:500}
+.dr:last-child{border-bottom:0}
+.dr i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:transparent;transition:background .15s,border-color .15s}
+.dr.on i{background:var(--plum);border-color:var(--plum);color:var(--cream)}
+@media (prefers-color-scheme:dark){.dr.on i{background:var(--lilac);border-color:var(--lilac);color:#1C1522}}
+.none{color:var(--mute);text-align:center;padding:18px 0;font-size:14px}
+
+/* rating one drink */
+.rate{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;margin-top:12px}
+.rate .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rate .hd b{font-size:18px;font-weight:700}
+.rate .hd button{color:var(--mute);font-size:13px;padding:4px 2px}
+.stars{display:flex;gap:6px;margin-top:12px}
+.stars button{flex:1;max-width:58px;aspect-ratio:1;display:grid;place-items:center;border-radius:14px;background:var(--lilac-2);transition:transform .12s}
+.stars button:active{transform:scale(.92)}
+.stars svg{width:62%;height:62%;fill:none;stroke:var(--star);stroke-width:1.8}
+.stars button.on svg{fill:var(--star)}
+.lbl{font-size:14px;color:var(--mute);margin-top:8px;min-height:20px;font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.tags button{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.tags button.on{background:var(--plum);border-color:var(--plum);color:var(--cream)}
+@media (prefers-color-scheme:dark){.tags button.on{background:var(--lilac);border-color:var(--lilac);color:#1C1522}}
+
+textarea,.field{width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font-size:15px;outline:0}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
+.field{margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.send{display:block;width:100%;max-width:560px;margin:0 auto;background:var(--plum);color:var(--cream);font-weight:700;font-size:17px;padding:15px;border-radius:999px}
+.send:disabled{opacity:.4;cursor:not-allowed}
+.err{max-width:560px;margin:0 auto 8px;color:var(--bad);font-size:14px;text-align:center}
+
+.done{text-align:center;padding:40px 8px 20px}
+.done img{width:96px;margin:0 auto 16px}
+.done h2{display:block;font-size:26px;font-weight:800;margin:0}
+.done p{color:var(--mute);margin-top:8px;font-size:16px;line-height:1.5}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.acts a{display:block;text-decoration:none;text-align:center;font-weight:600;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.acts a.pri{background:var(--plum);border-color:var(--plum);color:var(--cream)}
+.k-dark{display:none}
+@media (prefers-color-scheme:dark){.k-light{display:none}.k-dark{display:block}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.stars button,.dr i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img src="../assets/logo-cream.png" alt="RAW">
+  <h1>How was your drink?</h1>
+  <p>Tell us in 20 seconds — we read every one</p>
+</header>
+
+<main id="main">
+  <h2>1. What did you have? <small id="cnt"></small></h2>
+  <div class="panel">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search drinks" autocomplete="off" aria-label="Search drinks">
+    </label>
+    <div class="cats" id="cats"></div>
+    <div class="drinks" id="drinks"></div>
+  </div>
+
+  <div id="rates"></div>
+
+  <div id="more" hidden>
+    <h2>2. The service <small>optional</small></h2>
+    <div class="rate" style="margin-top:0">
+      <div class="stars" id="svc"></div>
+      <div class="lbl" id="svcL"></div>
+    </div>
+    <h2>3. Anything to tell us? <small>optional</small></h2>
+    <textarea id="note" maxlength="500" placeholder="What did you love? What should we fix?"></textarea>
+    <input class="field" id="name" maxlength="40" placeholder="Your name (optional)" autocomplete="given-name">
+    <input class="field" id="phone" maxlength="20" inputmode="tel" placeholder="Phone, if you'd like us to reply (optional)" autocomplete="tel">
+    <label class="hp" aria-hidden="true">Leave empty <input id="hp" tabindex="-1" autocomplete="off"></label>
+  </div>
+</main>
+
+<div class="bar" id="bar">
+  <p class="err" id="err" hidden></p>
+  <button class="send" id="send" disabled>Rate a drink to send</button>
+</div>
+
+<script src="../menu-data.js"></script>
+<script src="../config.js"></script>
+<script>
+"use strict";
+// تقييم المشروبات من الجيست: يختار اللي شربه، نجوم + ملاحظات سريعة، ويبعت.
+// لو Supabase متربط بيتحفظ عن طريق raw_rate، ولو لأ بيفتح واتساب برسالة جاهزة لرقم الكافيه.
+var $ = function (s) { return document.querySelector(s) };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] }) };
+var CLOUD = window.RAW_CLOUD || {}, PHONE = window.RAW_PHONE || "01552657157";
+var ONLINE = /^[a-z0-9]{10,40}$/.test(CLOUD.s || "") && /^[A-Za-z0-9._-]{20,400}$/.test(CLOUD.k || "");
+var LABELS = ["", "Not good", "Could be better", "It was OK", "Really good", "Loved it!"];
+var TAGS = ["Perfect", "Too sweet", "Not sweet enough", "Too strong", "Too light", "Wrong temperature", "Too much ice", "Small size"];
+// أسماء أصناف بعض الأقسام لوحدها مش واضحة ("Vanilla")، فبنحط اسم القسم قبلها
+var PREFIX = { milkshake: "Milkshake", "mojito-boba": "Mojito Boba", smoothies: "Smoothie" };
+var SKIP = { extra: 1 };
+var DRINKS = [];
+MENU.forEach(function (c) {
+  if (SKIP[c.id]) return;
+  c.items.forEach(function (it) { DRINKS.push({ key: c.id + "|" + it[0], name: (PREFIX[c.id] ? PREFIX[c.id] + " " : "") + it[0], cat: c.name, cid: c.id }) });
+});
+var picked = [], rating = {}, service = 0, cat = "", busy = false;
+
+function star() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>' }
+function stars(n, attr) { var h = ""; for (var i = 1; i <= 5; i++) h += '<button type="button" ' + attr + '="' + i + '" class="' + (i <= n ? "on" : "") + '" aria-label="' + i + ' star' + (i > 1 ? "s" : "") + '" aria-pressed="' + (i <= n) + '">' + star() + '</button>'; return h }
+
+function renderCats() {
+  var cs = MENU.filter(function (c) { return !SKIP[c.id] });
+  $("#cats").innerHTML = '<button type="button" data-c=""' + (cat ? "" : ' class="on"') + '>All</button>' + cs.map(function (c) { return '<button type="button" data-c="' + c.id + '"' + (cat === c.id ? ' class="on"' : "") + '>' + esc(c.name) + '</button>' }).join("");
+}
+function renderDrinks() {
+  var q = $("#q").value.trim().toLowerCase();
+  var list = DRINKS.filter(function (d) { return (!cat || d.cid === cat) && (!q || (d.name + " " + d.cat).toLowerCase().indexOf(q) >= 0) });
+  $("#drinks").innerHTML = list.map(function (d) {
+    var on = picked.indexOf(d.key) >= 0;
+    return '<button type="button" class="dr' + (on ? " on" : "") + '" data-k="' + esc(d.key) + '" aria-pressed="' + on + '"><span>' + esc(d.name) + '</span><i>✓</i></button>';
+  }).join("") || '<p class="none">Nothing matches — try another word</p>';
+  $("#cnt").textContent = picked.length ? picked.length + " picked" : "pick one or more";
+}
+function drink(k) { return DRINKS.find(function (d) { return d.key === k }) }
+function renderRates() {
+  $("#rates").innerHTML = picked.map(function (k) {
+    var d = drink(k), r = rating[k] || { stars: 0, tags: [] };
+    return '<div class="rate" data-r="' + esc(k) + '"><div class="hd"><b>' + esc(d.name) + '</b><button type="button" data-x="' + esc(k) + '">Remove</button></div>'
+      + '<div class="stars">' + stars(r.stars, "data-s") + '</div><div class="lbl">' + (r.stars ? LABELS[r.stars] : "Tap the stars") + '</div>'
+      + (r.stars ? '<div class="tags">' + TAGS.map(function (t) { return '<button type="button" data-t="' + esc(t) + '" class="' + (r.tags.indexOf(t) >= 0 ? "on" : "") + '">' + esc(t) + '</button>' }).join("") + '</div>' : '')
+      + '</div>';
+  }).join("");
+  $("#more").hidden = !picked.length;
+  var rated = picked.filter(function (k) { return rating[k] && rating[k].stars }).length;
+  $("#send").disabled = !rated || busy;
+  $("#send").textContent = busy ? "Sending…" : !picked.length ? "Rate a drink to send" : rated < picked.length ? "Rate " + (picked.length - rated) + " more to send" : ONLINE ? "Send rating" : "Send on WhatsApp";
+  if (rated && rated < picked.length) $("#send").disabled = true;
+}
+function renderSvc() { $("#svc").innerHTML = stars(service, "data-v"); $("#svcL").textContent = service ? LABELS[service] : "Tap the stars" }
+
+$("#cats").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; cat = b.dataset.c; renderCats(); renderDrinks() });
+// البحث بيدوّر في كل الأقسام
+$("#q").addEventListener("input", function () { if (cat && $("#q").value.trim()) { cat = ""; renderCats() } renderDrinks() });
+$("#drinks").addEventListener("click", function (e) {
+  var b = e.target.closest(".dr"); if (!b) return;
+  var k = b.dataset.k, i = picked.indexOf(k);
+  if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) { picked.push(k); rating[k] = rating[k] || { stars: 0, tags: [] } }
+  renderDrinks(); renderRates();
+  if (i < 0) setTimeout(function () { var el = document.querySelector('[data-r="' + CSS.escape(k) + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }) }, 60);
+});
+$("#rates").addEventListener("click", function (e) {
+  var card = e.target.closest("[data-r]"); if (!card) return;
+  var k = card.dataset.r, r = rating[k], b;
+  if ((b = e.target.closest("[data-x]"))) { picked.splice(picked.indexOf(k), 1); renderDrinks() }
+  else if ((b = e.target.closest("[data-s]"))) { r.stars = +b.dataset.s; if (r.stars < 5) { var p = r.tags.indexOf("Perfect"); if (p >= 0) r.tags.splice(p, 1) } }
+  else if ((b = e.target.closest("[data-t]"))) { var t = b.dataset.t, j = r.tags.indexOf(t); if (j >= 0) r.tags.splice(j, 1); else r.tags.push(t) }
+  else return;
+  renderRates();
+});
+$("#svc").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (!b) return; service = +b.dataset.v === service ? 0 : +b.dataset.v; renderSvc() });
+
+function deviceId() {
+  try { var d = localStorage.getItem("raw_dev"); if (/^[A-Za-z0-9]{24}$/.test(d || "")) return d } catch (e) {}
+  var a = new Uint8Array(24), ch = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", t = "";
+  crypto.getRandomValues(a); a.forEach(function (x) { t += ch[x % ch.length] });
+  try { localStorage.setItem("raw_dev", t) } catch (e) {}
+  return t;
+}
+function payload() {
+  return {
+    p_device: deviceId(),
+    p_items: picked.map(function (k) { var d = drink(k); return { drink: d.name, cat: d.cat, stars: rating[k].stars, tags: rating[k].tags.slice(0, 8) } }),
+    p_service: service || null,
+    p_comment: $("#note").value.trim().slice(0, 500) || null,
+    p_name: $("#name").value.trim().slice(0, 40) || null,
+    p_phone: $("#phone").value.trim().slice(0, 20) || null
+  };
+}
+function waText(p) {
+  var s = "⭐ تقييم من الجيست – RAW\n";
+  p.p_items.forEach(function (i) { s += "\n• " + i.drink + ": " + "★".repeat(i.stars) + "☆".repeat(5 - i.stars) + (i.tags.length ? " (" + i.tags.join("، ") + ")" : "") });
+  if (p.p_service) s += "\n\nالخدمة: " + "★".repeat(p.p_service) + "☆".repeat(5 - p.p_service);
+  if (p.p_comment) s += "\n\n💬 " + p.p_comment;
+  if (p.p_name) s += "\n\n— " + p.p_name;
+  return s;
+}
+function thanks(avg, wa) {
+  var good = avg >= 4;
+  $("#bar").hidden = true;
+  $("#main").innerHTML = '<div class="done"><img class="k-light" src="../assets/koala-plum.png" alt=""><img class="k-dark" src="../assets/koala-cream.png" alt="">'
+    + '<h2>' + (wa ? "One last tap 💬" : good ? "Thank you! 💜" : "Thanks for telling us") + '</h2>'
+    + '<p>' + (wa ? "Press <b>Send</b> in WhatsApp so your rating reaches us. " : "") + (good ? "Glad you enjoyed it — tag us on Instagram!" : "Sorry it wasn't perfect. Tell the barista and we'll make it right — right now.") + '</p>'
+    + '<div class="acts">' + (wa ? '<a class="pri" href="' + esc(wa) + '" target="_blank" rel="noopener">Open WhatsApp</a>' : '') + (good ? '<a' + (wa ? '' : ' class="pri"') + ' href="https://www.instagram.com/raw___eg/" target="_blank" rel="noopener">Follow @raw___eg</a>' : '<a' + (wa ? '' : ' class="pri"') + ' href="tel:+2' + PHONE + '">Call us</a>')
+    + '<a href="../">View menu</a></div></div>';
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("#send").addEventListener("click", function () {
+  if (busy || $("#send").disabled) return;
+  var p = payload(), avg = p.p_items.reduce(function (s, i) { return s + i.stars }, 0) / p.p_items.length;
+  if ($("#hp").value) { thanks(avg); return }
+  $("#err").hidden = true;
+  if (!ONLINE) {
+    var wa = "https://wa.me/2" + PHONE + "?text=" + encodeURIComponent(waText(p));
+    var w = null; try { w = window.open(wa, "_blank", "noopener") } catch (e) {}
+    thanks(avg, wa);
+    return;
+  }
+  busy = true; renderRates();
+  var h = { apikey: CLOUD.k, "Content-Type": "application/json" };
+  if (/^eyJ/.test(CLOUD.k)) h.Authorization = "Bearer " + CLOUD.k;
+  fetch("https://" + CLOUD.s + ".supabase.co/rest/v1/rpc/raw_rate", { method: "POST", headers: h, body: JSON.stringify(p) })
+    .then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error(/too many/i.test(t) ? "busy" : "HTTP " + r.status) }) })
+    .then(function () { thanks(avg) })
+    .catch(function (e) {
+      busy = false; renderRates();
+      $("#err").textContent = e.message === "busy" ? "You've sent a few ratings already — thank you! Try again later." : "Couldn't send. Check your internet and try again.";
+      $("#err").hidden = false;
+    });
+});
+
+renderCats(); renderDrinks(); renderRates(); renderSvc();
+</script>
+</body>
+</html>
