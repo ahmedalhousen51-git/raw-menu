@@ -86,6 +86,16 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
 .done img{width:96px;margin:0 auto 16px}
 .done h2{display:block;font-size:26px;font-weight:800;margin:0}
 .done p{color:var(--mute);margin-top:8px;font-size:16px;line-height:1.5}
+.cpn{margin:22px auto 0;max-width:340px;border:2px dashed var(--plum);border-radius:20px;padding:18px 16px;background:var(--card);position:relative}
+@media (prefers-color-scheme:dark){.cpn{border-color:var(--lilac)}}
+.cpn small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.cpn b{display:block;font-size:44px;font-weight:800;line-height:1.05;margin-top:4px;color:var(--plum)}
+@media (prefers-color-scheme:dark){.cpn b{color:var(--lilac)}}
+.cpn span{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.cpn code{display:inline-block;margin-top:12px;font:700 22px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:var(--lilac-2);padding:9px 14px;border-radius:10px}
+.cpn em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:10px}
+.loy{margin:16px auto 0;max-width:340px;font-size:14px;color:var(--mute);line-height:1.5}
+.loy b{color:var(--ink)}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:24px}
 .acts a{display:block;text-decoration:none;text-align:center;font-weight:600;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .acts a.pri{background:var(--plum);border-color:var(--plum);color:var(--cream)}
@@ -99,7 +109,7 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
 <header class="hero">
   <img src="../assets/logo-cream.png" alt="RAW">
   <h1>How was your drink?</h1>
-  <p>Tell us in 20 seconds — we read every one</p>
+  <p>Rate your drink &amp; get <b>10% off</b> your next order</p>
 </header>
 
 <main id="main">
@@ -217,6 +227,18 @@ function deviceId() {
   try { localStorage.setItem("raw_dev", t) } catch (e) {}
   return t;
 }
+// كوبون ١٠٪ على الطلب الجاي لكل اللي بيقيّم: كوبون واحد لكل موبايل في اليوم، صالح ٧ أيام. الكاشير بيعمل خصم ١٠٪ لما يشوفه
+var CPN_DAYS = 7;
+function coupon() {
+  var c = null; try { c = JSON.parse(localStorage.getItem("raw_cpn")) } catch (e) {}
+  if (c && /^RAW-[A-Z0-9]{4}$/.test(c.code) && Date.now() - c.ts < 864e5) return c;
+  var a = new Uint8Array(4), ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", t = "RAW-";
+  crypto.getRandomValues(a); a.forEach(function (x) { t += ch[x % ch.length] });
+  c = { code: t, ts: Date.now() };
+  try { localStorage.setItem("raw_cpn", JSON.stringify(c)) } catch (e) {}
+  return c;
+}
+function untilDate(c) { return new Date(c.ts + CPN_DAYS * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }
 function payload() {
   return {
     p_device: deviceId(),
@@ -224,7 +246,8 @@ function payload() {
     p_service: service || null,
     p_comment: $("#note").value.trim().slice(0, 500) || null,
     p_name: $("#name").value.trim().slice(0, 40) || null,
-    p_phone: $("#phone").value.trim().slice(0, 20) || null
+    p_phone: $("#phone").value.trim().slice(0, 20) || null,
+    p_coupon: coupon().code
   };
 }
 function waText(p) {
@@ -233,14 +256,17 @@ function waText(p) {
   if (p.p_service) s += "\n\nالخدمة: " + "★".repeat(p.p_service) + "☆".repeat(5 - p.p_service);
   if (p.p_comment) s += "\n\n💬 " + p.p_comment;
   if (p.p_name) s += "\n\n— " + p.p_name;
+  s += "\n\n🎟️ كوبون ١٠٪: " + p.p_coupon;
   return s;
 }
 function thanks(avg, wa) {
-  var good = avg >= 4;
+  var good = avg >= 4, c = coupon();
   $("#bar").hidden = true;
   $("#main").innerHTML = '<div class="done"><img class="k-light" src="../assets/koala-plum.png" alt=""><img class="k-dark" src="../assets/koala-cream.png" alt="">'
     + '<h2>' + (wa ? "One last tap 💬" : good ? "Thank you! 💜" : "Thanks for telling us") + '</h2>'
     + '<p>' + (wa ? "Press <b>Send</b> in WhatsApp so your rating reaches us. " : "") + (good ? "Glad you enjoyed it — tag us on Instagram!" : "Sorry it wasn't perfect. Tell the barista and we'll make it right — right now.") + '</p>'
+    + '<div class="cpn"><small>Your reward</small><b>10% OFF</b><span>your next order at RAW</span><code>' + esc(c.code) + '</code><em>Show this screen to the barista · valid until ' + untilDate(c) + '</em></div>'
+    + '<p class="loy">☕ <b>RAW Card:</b> give your number at the counter — <b>5 visits = a FREE Boba Caramel</b></p>'
     + '<div class="acts">' + (wa ? '<a class="pri" href="' + esc(wa) + '" target="_blank" rel="noopener">Open WhatsApp</a>' : '') + (good ? '<a' + (wa ? '' : ' class="pri"') + ' href="https://www.instagram.com/raw___eg/" target="_blank" rel="noopener">Follow @raw___eg</a>' : '<a' + (wa ? '' : ' class="pri"') + ' href="tel:+2' + PHONE + '">Call us</a>')
     + '<a href="../">View menu</a></div></div>';
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -124,7 +124,9 @@ function render(c, offline) {
   var prev = last ? Math.min(last.stamps | 0, goal) : have;
   var dots = "";
   for (var i = 0; i < goal; i++) dots += i < have ? '<div class="st on' + (i >= prev ? " pop" : "") + '" style="animation-delay:' + ((i - prev) * 90) + 'ms"><img src="../assets/koala-plum.png" alt=""></div>' : '<div class="st">' + (i + 1) + '</div>';
-  dots += '<div class="st gift' + (ready ? " ready" : "") + '">Free<br>drink</div>';
+  // الهدية والختم جايين من الكاشير؛ الكروت القديمة من غيرهم = مشروب ببلاش وختم على كل مشروب
+  var rw = String(c.reward || "drink").slice(0, 40), unit = c.per === "drink" ? "drink" : "visit";
+  dots += '<div class="st gift' + (ready ? " ready" : "") + '">Free<br>' + (rw === "drink" ? "drink" : "gift") + '</div>';
   var left = goal - have;
   $("#app").innerHTML =
     '<div class="pass">'
@@ -134,9 +136,9 @@ function render(c, offline) {
     + '<div class="prog"><span>Stamps</span><b>' + have + '/' + goal + '</b></div>'
     + '</div>'
     + (ready
-      ? '<p class="msg win">Your next drink is on us! 🎁</p><p class="sub">Show this card at the counter</p>'
-      : '<p class="msg">' + left + ' more drink' + (left > 1 ? "s" : "") + ' to your free one</p><p class="sub">Every drink = 1 stamp. Just tell the barista your number.</p>')
-    + '<div class="facts"><div class="fact"><span>Visits</span><b>' + (c.visits | 0) + '</b></div><div class="fact"><span>Free drinks</span><b>' + (c.gifts | 0) + '</b></div></div>'
+      ? '<p class="msg win">Your free ' + esc(rw) + ' is waiting! 🎁</p><p class="sub">Show this card at the counter</p>'
+      : '<p class="msg">' + left + ' more ' + unit + (left > 1 ? "s" : "") + ' to a FREE ' + esc(rw) + '</p><p class="sub">Every ' + unit + ' = 1 stamp. Just tell the barista your number.</p>')
+    + '<div class="facts"><div class="fact"><span>Visits</span><b>' + (c.visits | 0) + '</b></div><div class="fact"><span>Rewards</span><b>' + (c.gifts | 0) + '</b></div></div>'
     + (standalone() ? '' : '<div class="save">📲 <b>Keep your card one tap away:</b> ' + (isIOS() ? 'tap <b>Share</b> then <b>Add to Home Screen</b>.' : 'open the browser menu <b>⋮</b> then <b>Add to Home screen</b>.') + '</div>')
     + '<div class="acts"><a class="pri" href="../">View menu</a><a href="tel:+2' + PHONE + '">Call us</a></div>'
     + '<p class="note">' + (offline ? "Offline — showing your last saved card" : "Updated " + ago(c.synced_at)) + '</p>';
