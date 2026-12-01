@@ -144,8 +144,7 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
     </div>
     <h2>3. Anything to tell us? <small>optional</small></h2>
     <textarea id="note" maxlength="500" placeholder="What did you love? What should we fix?"></textarea>
-    <input class="field" id="name" maxlength="40" placeholder="Your first name (optional)" autocomplete="given-name">
-    <p class="priv">🔒 We never ask for your phone here. Your rating is linked only to your RAW code, so the barista can thank you — that's it.</p>
+    <p class="priv">🔒 We don't ask for your name or phone. Your rating is linked only to your RAW code — that's how we know you.</p>
     <label class="hp" aria-hidden="true">Leave empty <input id="hp" tabindex="-1" autocomplete="off"></label>
   </div>
 </main>
@@ -277,7 +276,7 @@ function payload() {
     p_items: picked.map(function (k) { var d = drink(k); return { drink: d.name, cat: d.cat, stars: rating[k].stars, tags: rating[k].tags.slice(0, 8) } }),
     p_service: service || null,
     p_comment: $("#note").value.trim().slice(0, 500) || null,
-    p_name: $("#name").value.trim().slice(0, 40) || null,
+    p_name: null,
     p_code: myCode()
   };
 }
