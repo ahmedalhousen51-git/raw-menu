@@ -121,7 +121,7 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
   <p>Rate your drink &amp; get <b>10% off</b> your next order</p>
 </header>
 <div class="mine" id="mine"></div>
-<div class="have" id="have" hidden><input id="haveIn" maxlength="10" placeholder="RAW-XXXXX" autocomplete="off" aria-label="Your RAW code"><button type="button" id="haveGo">Use</button></div>
+<div class="have" id="have" hidden><input id="haveIn" maxlength="8" placeholder="4827KD" autocomplete="off" aria-label="Your RAW code"><button type="button" id="haveGo">Use</button></div>
 
 <main id="main">
   <h2>1. What did you have? <small id="cnt"></small></h2>
@@ -238,20 +238,25 @@ function deviceId() {
   try { localStorage.setItem("raw_dev", t) } catch (e) {}
   return t;
 }
-// كود الزبون RAW-XXXXX: بيتعمل مرة واحدة ويفضل على الموبايل ده. الكاشير بيكتبه فيطلعله سجل الزبون وآراؤه
+// كود الزبون (٤ أرقام وحرفين): بيتعمل مرة واحدة ويفضل على الموبايل ده. الكاشير بيكتبه فيطلعله سجل الزبون وآراؤه
 // وبيفكّره بخصم الـ١٠٪ (مرة لكل يوم قيّم فيه). لو الزبون عنده كود من إيصال الكاشير يقدر يكتبه هنا.
+// الكود: ٤ أرقام وحرفين (زي 4827KD)؛ لو الحرفين اتكتبوا الأول بيتعدّل. الكود القديم (RAW-XXXXX) بيتبدّل بكود جديد
 function codeOf(v) {
-  var t = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), pre = /^RAW[A-Z0-9]{5}$/.test(t);
-  if (pre) t = t.slice(3);
-  return /^[A-Z0-9]{5}$/.test(t) && (pre || /[A-Z]/.test(t)) ? "RAW-" + t : "";
+  var t = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (/^[0-9]{4}[A-Z]{2}$/.test(t)) return t;
+  if (/^[A-Z]{2}[0-9]{4}$/.test(t)) return t.slice(2) + t.slice(0, 2);
+  return "";
 }
 function savedCode() { try { return codeOf(localStorage.getItem("raw_code")) } catch (e) { return "" } }
 function myCode() {
   var c = savedCode(); if (c) return c;
-  var ch = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", t;
-  do { var a = new Uint8Array(5); t = ""; crypto.getRandomValues(a); a.forEach(function (x) { t += ch[x % ch.length] }) } while (!/[A-Z]/.test(t));
-  try { localStorage.setItem("raw_code", "RAW-" + t) } catch (e) {}
-  return "RAW-" + t;
+  // حروف من غير I وL وO علشان ماتتلخبطش مع 1 و0
+  var L = "ABCDEFGHJKMNPQRSTUVWXYZ", a = new Uint32Array(6), t = "";
+  crypto.getRandomValues(a);
+  for (var i = 0; i < 4; i++) t += a[i] % 10;
+  t += L[a[4] % L.length] + L[a[5] % L.length];
+  try { localStorage.setItem("raw_code", t) } catch (e) {}
+  return t;
 }
 function renderMine() {
   var c = savedCode();
