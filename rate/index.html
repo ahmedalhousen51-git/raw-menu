@@ -95,6 +95,15 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
 .cpn code{display:inline-block;margin-top:12px;font:700 22px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;background:var(--lilac-2);padding:9px 14px;border-radius:10px}
 .cpn em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:10px}
 .loy{margin:16px auto 0;max-width:340px;font-size:14px;color:var(--mute);line-height:1.5}
+.mine{max-width:560px;margin:14px auto 0;padding:0 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.mine b{font:700 15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--ink)}
+.mine button{color:var(--plum);font-weight:600;text-decoration:underline;font-size:14px;padding:4px 0}
+@media (prefers-color-scheme:dark){.mine button{color:var(--lilac)}}
+.have{max-width:560px;margin:8px auto 0;padding:0 16px;display:flex;gap:8px}
+.have input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font:600 16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;outline:0}
+.have button{background:var(--plum);color:var(--cream);border-radius:12px;padding:0 16px;font-weight:600}
+.mine[hidden],.have[hidden]{display:none}
+.priv{font-size:12px;color:var(--mute);margin:10px 2px 0;line-height:1.5}
 .loy b{color:var(--ink)}
 .acts{display:flex;flex-direction:column;gap:10px;margin-top:24px}
 .acts a{display:block;text-decoration:none;text-align:center;font-weight:600;padding:14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -111,6 +120,8 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
   <h1>How was your drink?</h1>
   <p>Rate your drink &amp; get <b>10% off</b> your next order</p>
 </header>
+<div class="mine" id="mine"></div>
+<div class="have" id="have" hidden><input id="haveIn" maxlength="10" placeholder="RAW-XXXXX" autocomplete="off" aria-label="Your RAW code"><button type="button" id="haveGo">Use</button></div>
 
 <main id="main">
   <h2>1. What did you have? <small id="cnt"></small></h2>
@@ -133,8 +144,8 @@ textarea:focus,.field:focus,.search:focus-within{border-color:var(--plum)}
     </div>
     <h2>3. Anything to tell us? <small>optional</small></h2>
     <textarea id="note" maxlength="500" placeholder="What did you love? What should we fix?"></textarea>
-    <input class="field" id="name" maxlength="40" placeholder="Your name (optional)" autocomplete="given-name">
-    <input class="field" id="phone" maxlength="20" inputmode="tel" placeholder="Phone, if you'd like us to reply (optional)" autocomplete="tel">
+    <input class="field" id="name" maxlength="40" placeholder="Your first name (optional)" autocomplete="given-name">
+    <p class="priv">🔒 We never ask for your phone here. Your rating is linked only to your RAW code, so the barista can thank you — that's it.</p>
     <label class="hp" aria-hidden="true">Leave empty <input id="hp" tabindex="-1" autocomplete="off"></label>
   </div>
 </main>
@@ -227,18 +238,34 @@ function deviceId() {
   try { localStorage.setItem("raw_dev", t) } catch (e) {}
   return t;
 }
-// كوبون ١٠٪ على الطلب الجاي لكل اللي بيقيّم: كوبون واحد لكل موبايل في اليوم، صالح ٧ أيام. الكاشير بيعمل خصم ١٠٪ لما يشوفه
-var CPN_DAYS = 7;
-function coupon() {
-  var c = null; try { c = JSON.parse(localStorage.getItem("raw_cpn")) } catch (e) {}
-  if (c && /^RAW-[A-Z0-9]{4}$/.test(c.code) && Date.now() - c.ts < 864e5) return c;
-  var a = new Uint8Array(4), ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", t = "RAW-";
-  crypto.getRandomValues(a); a.forEach(function (x) { t += ch[x % ch.length] });
-  c = { code: t, ts: Date.now() };
-  try { localStorage.setItem("raw_cpn", JSON.stringify(c)) } catch (e) {}
-  return c;
+// كود الزبون RAW-XXXXX: بيتعمل مرة واحدة ويفضل على الموبايل ده. الكاشير بيكتبه فيطلعله سجل الزبون وآراؤه
+// وبيفكّره بخصم الـ١٠٪ (مرة لكل يوم قيّم فيه). لو الزبون عنده كود من إيصال الكاشير يقدر يكتبه هنا.
+function codeOf(v) {
+  var t = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), pre = /^RAW[A-Z0-9]{5}$/.test(t);
+  if (pre) t = t.slice(3);
+  return /^[A-Z0-9]{5}$/.test(t) && (pre || /[A-Z]/.test(t)) ? "RAW-" + t : "";
 }
-function untilDate(c) { return new Date(c.ts + CPN_DAYS * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }
+function savedCode() { try { return codeOf(localStorage.getItem("raw_code")) } catch (e) { return "" } }
+function myCode() {
+  var c = savedCode(); if (c) return c;
+  var ch = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", t;
+  do { var a = new Uint8Array(5); t = ""; crypto.getRandomValues(a); a.forEach(function (x) { t += ch[x % ch.length] }) } while (!/[A-Z]/.test(t));
+  try { localStorage.setItem("raw_code", "RAW-" + t) } catch (e) {}
+  return "RAW-" + t;
+}
+function renderMine() {
+  var c = savedCode();
+  $("#mine").innerHTML = c ? '<span>Your RAW code <b>' + c + '</b></span><button type="button" id="haveOpen">Not yours?</button>'
+    : '<span>Got a RAW code on your receipt?</span><button type="button" id="haveOpen">Enter it</button>';
+  $("#haveOpen").onclick = function () { $("#have").hidden = !$("#have").hidden; if (!$("#have").hidden) $("#haveIn").focus() };
+}
+$("#haveGo").onclick = function () {
+  var c = codeOf($("#haveIn").value);
+  if (!c) { $("#haveIn").style.borderColor = "var(--bad)"; return }
+  try { localStorage.setItem("raw_code", c) } catch (e) {}
+  $("#have").hidden = true; $("#haveIn").value = ""; renderMine();
+};
+renderMine();
 function payload() {
   return {
     p_device: deviceId(),
@@ -246,8 +273,7 @@ function payload() {
     p_service: service || null,
     p_comment: $("#note").value.trim().slice(0, 500) || null,
     p_name: $("#name").value.trim().slice(0, 40) || null,
-    p_phone: $("#phone").value.trim().slice(0, 20) || null,
-    p_coupon: coupon().code
+    p_code: myCode()
   };
 }
 function waText(p) {
@@ -256,17 +282,18 @@ function waText(p) {
   if (p.p_service) s += "\n\nالخدمة: " + "★".repeat(p.p_service) + "☆".repeat(5 - p.p_service);
   if (p.p_comment) s += "\n\n💬 " + p.p_comment;
   if (p.p_name) s += "\n\n— " + p.p_name;
-  s += "\n\n🎟️ كوبون ١٠٪: " + p.p_coupon;
+  s += "\n\n🔑 كود الزبون: " + p.p_code;
   return s;
 }
 function thanks(avg, wa) {
-  var good = avg >= 4, c = coupon();
+  var good = avg >= 4, c = myCode();
+  $("#mine").hidden = true; $("#have").hidden = true;
   $("#bar").hidden = true;
   $("#main").innerHTML = '<div class="done"><img class="k-light" src="../assets/koala-plum.png" alt=""><img class="k-dark" src="../assets/koala-cream.png" alt="">'
     + '<h2>' + (wa ? "One last tap 💬" : good ? "Thank you! 💜" : "Thanks for telling us") + '</h2>'
     + '<p>' + (wa ? "Press <b>Send</b> in WhatsApp so your rating reaches us. " : "") + (good ? "Glad you enjoyed it — tag us on Instagram!" : "Sorry it wasn't perfect. Tell the barista and we'll make it right — right now.") + '</p>'
-    + '<div class="cpn"><small>Your reward</small><b>10% OFF</b><span>your next order at RAW</span><code>' + esc(c.code) + '</code><em>Show this screen to the barista · valid until ' + untilDate(c) + '</em></div>'
-    + '<p class="loy">☕ <b>RAW Card:</b> give your number at the counter — <b>5 visits = a FREE Boba Caramel</b></p>'
+    + '<div class="cpn"><small>Your RAW code</small><code>' + esc(c) + '</code><b>10% OFF</b><span>your next order — just say your code</span><em>Keep this code (screenshot it!). Every visit with it counts toward a FREE Boba Caramel.</em></div>'
+    + '<p class="loy">☕ <b>5 visits = a FREE Boba Caramel.</b> Give the barista your code each time.</p>'
     + '<div class="acts">' + (wa ? '<a class="pri" href="' + esc(wa) + '" target="_blank" rel="noopener">Open WhatsApp</a>' : '') + (good ? '<a' + (wa ? '' : ' class="pri"') + ' href="https://www.instagram.com/raw___eg/" target="_blank" rel="noopener">Follow @raw___eg</a>' : '<a' + (wa ? '' : ' class="pri"') + ' href="tel:+2' + PHONE + '">Call us</a>')
     + '<a href="../">View menu</a></div></div>';
   window.scrollTo({ top: 0, behavior: "smooth" });
